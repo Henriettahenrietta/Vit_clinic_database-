@@ -49,9 +49,7 @@ ADD CONSTRAINT fk_owner
 FOREIGN KEY (owner_id) REFERENCES owners(id);
 
 
-/* =========================================================
-   CREATE VETS TABLE
-   ========================================================= */
+/* CREATE VETS TABLE */
 CREATE TABLE IF NOT EXISTS vets (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100),
@@ -59,9 +57,7 @@ CREATE TABLE IF NOT EXISTS vets (
     date_of_graduation DATE
 );
 
-/* =========================================================
-   JOIN TABLE: SPECIALIZATIONS (vets ↔ species)
-   ========================================================= */
+/* JOIN TABLE: SPECIALIZATIONS (vets ↔ species) */
 CREATE TABLE IF NOT EXISTS specializations (
     vet_id INT,
     species_id INT,
@@ -72,9 +68,7 @@ CREATE TABLE IF NOT EXISTS specializations (
         FOREIGN KEY (species_id) REFERENCES species(id)
 );
 
-/* =========================================================
-   JOIN TABLE: VISITS (animals ↔ vets)
-   ========================================================= */
+/*JOIN TABLE: VISITS (animals ↔ vets)*/
 CREATE TABLE IF NOT EXISTS visits (
     animal_id INT,
     vet_id INT,
@@ -85,3 +79,30 @@ CREATE TABLE IF NOT EXISTS visits (
     CONSTRAINT fk_vet_visit
         FOREIGN KEY (vet_id) REFERENCES vets(id)
 );
+
+--Creating indexes. This goes to schema.sql file
+/*PERFORMANCE INDEXES*/
+/* Speed up visits by animal_id */
+CREATE INDEX IF NOT EXISTS idx_visits_animal_id
+ON visits (animal_id);
+
+/* Speed up visits by vet_id */
+CREATE INDEX IF NOT EXISTS idx_visits_vet_id
+ON visits (vet_id);
+
+/* Speed up owners lookup by email */
+CREATE INDEX IF NOT EXISTS idx_owners_email
+ON owners (email);
+
+/*After optimization. The execution time reduces */
+/*Fast query 1*/
+EXPLAIN ANALYZE
+SELECT COUNT(*) FROM visits WHERE animal_id = 4;
+
+/*Fast query 2*/
+EXPLAIN ANALYZE
+SELECT * FROM visits WHERE vet_id = 2;
+
+/*Fast query 3*/
+EXPLAIN ANALYZE
+SELECT * FROM owners WHERE email = 'owner_18327@mail.com';
